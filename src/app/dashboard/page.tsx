@@ -36,7 +36,7 @@ function WeatherAlerts() {
       severity: "secondary",
       icon: Wind,
     },
-    {
+     {
       title: "Frost Warning",
       description: "Possibility of frost tonight. Protect sensitive crops.",
       severity: "destructive",
@@ -134,7 +134,7 @@ export default function DashboardPage() {
       <Card>
         <CardHeader>
           <CardTitle>Welcome to Mitti Gyan!</CardTitle>
-          <CardDescription>Your AI-powered farming assistant. Select a tool from the sidebar to get started.</CardDescription>
+          <CardDescription>Your AI-powered farming assistant. Here's a summary for your farm today.</CardDescription>
         </CardHeader>
       </Card>
       <div className="grid gap-6 md:grid-cols-2">
