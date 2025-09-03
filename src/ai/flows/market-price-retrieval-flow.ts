@@ -3,8 +3,6 @@
  * @fileOverview Retrieves current market prices for crops.
  *
  * - getMarketPrices - A function that retrieves market prices for a given location.
- * - MarketPriceRetrievalInput - The input type for the getMarketPrices function.
- * - MarketPriceRetrievalOutput - The return type for the getMarketPrices function.
  */
 
 import {ai} from '@/ai/genkit';
