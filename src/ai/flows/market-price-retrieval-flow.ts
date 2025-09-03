@@ -35,7 +35,6 @@ export async function getMarketPrices(
             description: 'Get current market prices for major crops in a given location.',
             inputSchema: MarketPriceRetrievalInputSchema,
             outputSchema: MarketPriceRetrievalOutputSchema,
-            tools: [getLocationName],
         },
         async ({location}) => {
             // In a real app, you would fetch this data from an API like Agmarknet.

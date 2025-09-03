@@ -23,7 +23,7 @@ const SchemeSchema = z.object({
 export type Scheme = z.infer<typeof SchemeSchema>;
 
 
-const allSchemes: Scheme[] = [
+const allSchemes: Omit<Scheme, 'state'>[] | Scheme[] = [
   {
     title: "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
     description: "An insurance service for farmers for their yields. It provides financial support to farmers suffering crop loss/damage arising out of unforeseen events.",
@@ -103,7 +103,6 @@ export async function getSchemesByLocation(
             description: 'Get a list of government schemes for a specific location. Includes All India schemes and state-specific schemes.',
             inputSchema: SchemeRetrievalInputSchema,
             outputSchema: SchemeRetrievalOutputSchema,
-            tools: [getLocationName],
         },
         async ({location}) => {
             let resolvedLocation = location;
@@ -114,11 +113,11 @@ export async function getSchemesByLocation(
                 console.log(`(Schemes) Resolved to: ${resolvedLocation}`);
             }
             
-            const nationalSchemes = allSchemes.filter(s => s.scope === 'All India');
+            const nationalSchemes = allSchemes.filter(s => s.scope === 'All India') as Scheme[];
             let stateSchemes: Scheme[] = [];
 
             if (resolvedLocation.toLowerCase().includes('punjab')) {
-                stateSchemes = allSchemes.filter(s => s.scope === 'State' && s.state === 'Punjab');
+                stateSchemes = allSchemes.filter(s => s.scope === 'State' && s.state === 'Punjab') as Scheme[];
             }
             // Add more state checks here in a real application
             // else if (location.toLowerCase().includes('maharashtra')) { ... }
@@ -129,21 +128,6 @@ export async function getSchemesByLocation(
         }
     );
 
-    // This prompt's primary role is to act as a router to the tool.
-    // In a more complex scenario, it could decide between multiple tools.
-    const prompt = ai.definePrompt({
-        name: 'schemeRetrievalPrompt',
-        input: { schema: SchemeRetrievalInputSchema },
-        output: { schema: SchemeRetrievalOutputSchema },
-        tools: [getSchemesByLocationTool],
-        prompt: `You are a helpful assistant. The user will provide a location.
-        You MUST use the getSchemesByLocation tool to find relevant agricultural government schemes.
-        Do not make up schemes. Only use the tool.
-        
-        Location: {{{location}}}
-        `,
-    });
-
     const schemeRetrievalFlow = ai.defineFlow(
       {
         name: 'schemeRetrievalFlow',
@@ -151,9 +135,9 @@ export async function getSchemesByLocation(
         outputSchema: SchemeRetrievalOutputSchema,
       },
       async (input) => {
-        // Here, we call the prompt, which in turn will call our tool.
-        const result = await prompt(input);
-        return result.output!;
+        // The flow directly calls the tool to get the data.
+        const schemes = await getSchemesByLocationTool(input);
+        return schemes;
       }
     );
 
