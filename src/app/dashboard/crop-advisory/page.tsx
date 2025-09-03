@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Sparkles, Bot, ChevronDown } from "lucide-react";
+import { Loader2, Sparkles, Bot, ChevronDown, MapPin } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -57,6 +57,29 @@ export default function CropAdvisoryPage() {
     },
   });
 
+  const handleLocationFetch = () => {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        // In a real app, you'd use a reverse geocoding service here.
+        // For this prototype, we'll use a hardcoded location.
+        form.setValue("location", "Punjab, India");
+        toast({
+          title: "Location Fetched",
+          description: "Your location has been set to Punjab, India.",
+        });
+      },
+      (error) => {
+        console.error("Error fetching location:", error);
+        toast({
+          variant: "destructive",
+          title: "Could not fetch location",
+          description: "Please ensure you have granted location permissions.",
+        });
+      }
+    );
+  };
+
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     setResult(null);
@@ -97,9 +120,15 @@ export default function CropAdvisoryPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Location</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Punjab, India" {...field} />
-                    </FormControl>
+                    <div className="flex gap-2">
+                      <FormControl>
+                        <Input placeholder="e.g., Punjab, India" {...field} />
+                      </FormControl>
+                      <Button type="button" variant="outline" size="icon" onClick={handleLocationFetch}>
+                        <MapPin className="h-4 w-4" />
+                        <span className="sr-only">Use my location</span>
+                      </Button>
+                    </div>
                     <FormDescription>Weather will be auto-detected for this location.</FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -304,5 +333,3 @@ export default function CropAdvisoryPage() {
     </div>
   );
 }
-
-    
