@@ -7,6 +7,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { getLocationName } from '@/services/location-service';
 
 
 // This is the exported function that the UI will call.
@@ -33,24 +34,21 @@ export async function getMarketPrices(
             name: 'getMarketPrices',
             description: 'Get current market prices for major crops in a given location.',
             inputSchema: MarketPriceRetrievalInputSchema,
-            outputSchema: MarketPriceRetrievalOutputSchema
+            outputSchema: MarketPriceRetrievalOutputSchema,
+            tools: [getLocationName],
         },
         async ({location}) => {
             // In a real app, you would fetch this data from an API like Agmarknet.
             // For this example, we'll return some static data based on location.
-            console.log(`Fetching market prices for ${location}`);
-            
-            // Simple check to see if the location is likely coordinates
+            let resolvedLocation = location;
+            // If location is coordinates, use the tool to get a location name
             if (location.match(/^-?\d+\.\d+,\s*-?\d+\.\d+$/)) {
-                return {
-                     prices: [
-                        { crop: "Soybean", market: "Local Mandi (GPS)", price: "₹4,500/q", trend: "up" },
-                        { crop: "Corn", market: "District Market (GPS)", price: "₹2,100/q", trend: "stable" },
-                    ]
-                }
+                console.log(`(Market) It's a coordinate. Resolving: ${location}`);
+                resolvedLocation = await getLocationName({ coordinates: location });
+                console.log(`(Market) Resolved to: ${resolvedLocation}`);
             }
-            
-            if (location.toLowerCase().includes('punjab')) {
+
+            if (resolvedLocation.toLowerCase().includes('punjab')) {
                 return {
                     prices: [
                         { crop: "Wheat", market: "Ludhiana Mandi", price: "₹2,250/q", trend: "up" },

@@ -1,6 +1,7 @@
 'use server';
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
+import { getLocationName } from './location-service';
 
 export const getCurrentWeather = ai.defineTool(
   {
@@ -14,28 +15,28 @@ export const getCurrentWeather = ai.defineTool(
       wind: z.string(),
       description: z.string(),
     }),
+    tools: [getLocationName],
   },
   async ({ location }) => {
-    // In a real app, you would fetch this data from a weather API.
-    // For this example, we'll return some static data.
-    console.log(`Fetching weather for ${location}`);
-
-    // Simple check to see if the location is likely coordinates
+    let resolvedLocation = location;
+    // If location is coordinates, use the tool to get a location name
     if (location.match(/^-?\d+\.\d+,\s*-?\d+\.\d+$/)) {
-        return {
-            temperature: '28°C',
-            wind: '12 km/h',
-            description: 'Sunny with some clouds. (GPS Location)',
-        };
+      console.log(`(Weather) It's a coordinate. Resolving: ${location}`);
+      resolvedLocation = await getLocationName({ coordinates: location });
+      console.log(`(Weather) Resolved to: ${resolvedLocation}`);
     }
 
-    if (location.toLowerCase().includes('mumbai')) {
+    // In a real app, you would fetch this data from a weather API.
+    // For this example, we'll return some static data.
+    console.log(`Fetching weather for ${resolvedLocation}`);
+
+    if (resolvedLocation.toLowerCase().includes('mumbai')) {
       return {
         temperature: '32°C',
         wind: '15 km/h',
         description: 'Partly cloudy with a chance of afternoon showers.',
       };
-    } else if (location.toLowerCase().includes('punjab')) {
+    } else if (resolvedLocation.toLowerCase().includes('punjab')) {
         return {
             temperature: '38°C',
             wind: '10 km/h',

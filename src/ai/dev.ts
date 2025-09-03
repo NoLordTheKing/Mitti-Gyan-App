@@ -9,4 +9,3 @@ import '@/ai/flows/yield-prediction-flow.ts';
 import '@/ai/flows/market-price-prediction-flow.ts';
 import '@/ai/flows/market-price-retrieval-flow.ts';
 import '@/ai/flows/scheme-retrieval-flow.ts';
-import '@/services/weather-service.ts';

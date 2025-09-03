@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { getLocationName } from '@/services/location-service';
 
 
 const SchemeSchema = z.object({
@@ -89,7 +90,7 @@ export async function getSchemesByLocation(
 ): Promise<{ schemes: Scheme[] }> {
 
     const SchemeRetrievalInputSchema = z.object({
-        location: z.string().describe('The location (e.g., "Punjab, India" or "28.61, 77.20"). If coordinates, AI must determine the state.'),
+        location: z.string().describe('The location (e.g., "Punjab, India" or "28.61, 77.20").'),
     });
 
     const SchemeRetrievalOutputSchema = z.object({
@@ -102,26 +103,25 @@ export async function getSchemesByLocation(
             description: 'Get a list of government schemes for a specific location. Includes All India schemes and state-specific schemes.',
             inputSchema: SchemeRetrievalInputSchema,
             outputSchema: SchemeRetrievalOutputSchema,
+            tools: [getLocationName],
         },
         async ({location}) => {
-            // In a real app, this might involve a database lookup or a reverse geocoding API call.
-            // For this prototype, we'll use simple string matching to simulate state detection.
-            console.log(`Fetching schemes for ${location}`);
+            let resolvedLocation = location;
+             // If location is coordinates, use the tool to get a location name
+            if (location.match(/^-?\d+\.\d+,\s*-?\d+\.\d+$/)) {
+                console.log(`(Schemes) It's a coordinate. Resolving: ${location}`);
+                resolvedLocation = await getLocationName({ coordinates: location });
+                console.log(`(Schemes) Resolved to: ${resolvedLocation}`);
+            }
             
             const nationalSchemes = allSchemes.filter(s => s.scope === 'All India');
             let stateSchemes: Scheme[] = [];
 
-            if (location.toLowerCase().includes('punjab')) {
+            if (resolvedLocation.toLowerCase().includes('punjab')) {
                 stateSchemes = allSchemes.filter(s => s.scope === 'State' && s.state === 'Punjab');
             }
             // Add more state checks here in a real application
             // else if (location.toLowerCase().includes('maharashtra')) { ... }
-            
-            // If location is coordinates, we need the LLM to tell us the state.
-            // For this simulation, we'll just assume Punjab for any coordinate input.
-             if (location.match(/^-?\d+\.\d+,\s*-?\d+\.\d+$/)) {
-                 stateSchemes = allSchemes.filter(s => s.scope === 'State' && s.state === 'Punjab');
-             }
 
             return {
                 schemes: [...stateSchemes, ...nationalSchemes]
