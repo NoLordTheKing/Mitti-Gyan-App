@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -14,76 +17,99 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { CloudDrizzle, Sun, ThermometerSnowflake, Wind } from "lucide-react";
+import { CloudDrizzle, Sun, ThermometerSnowflake, Wind, MapPin, Loader2 } from "lucide-react";
+import { getCurrentWeather } from '@/services/weather-service';
+import { getMarketPrices, type MarketPrice } from '@/ai/flows/market-price-retrieval-flow';
+import { useToast } from "@/hooks/use-toast";
 
-function WeatherAlerts() {
-  const alerts = [
-    {
-      title: "Heat Wave Warning",
-      description: "High temperatures expected for the next 3 days.",
-      severity: "destructive",
-      icon: Sun,
-    },
-    {
-      title: "Light Rain Expected",
-      description: "Light showers predicted tomorrow afternoon.",
-      severity: "default",
-      icon: CloudDrizzle,
-    },
-    {
-      title: "Strong Winds",
-      description: "Wind speeds may reach up to 40 km/h.",
-      severity: "secondary",
-      icon: Wind,
-    },
-     {
-      title: "Frost Warning",
-      description: "Possibility of frost tonight. Protect sensitive crops.",
-      severity: "destructive",
-      icon: ThermometerSnowflake,
-    },
-  ];
+function WeatherAlerts({ weather }: { weather: any }) {
+  if (!weather) {
+     return (
+       <Card>
+        <CardHeader>
+          <CardTitle>Weather Alerts</CardTitle>
+          <CardDescription>
+            Enable location to see local weather.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex items-center justify-center h-24">
+            <p className="text-sm text-muted-foreground">No weather data.</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const getWeatherIcon = (description: string) => {
+    if (description.includes('rain') || description.includes('showers')) return CloudDrizzle;
+    if (description.includes('sun') || description.includes('clear')) return Sun;
+    if (description.includes('wind')) return Wind;
+    if (description.includes('frost')) return ThermometerSnowflake;
+    return Sun;
+  }
+
+  const Icon = getWeatherIcon(weather.description);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Weather Alerts</CardTitle>
+        <CardTitle>Weather in {weather.location}</CardTitle>
         <CardDescription>
-          Location-based alerts and predictions for your farm.
+          Current conditions for your farm.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {alerts.map((alert, index) => (
-            <div key={index} className="flex items-start gap-4">
+           <div className="flex items-start gap-4">
               <div className="w-8 h-8 flex-shrink-0 pt-1">
-                <alert.icon className="w-6 h-6 text-muted-foreground" />
+                <Sun className="w-6 h-6 text-muted-foreground" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <p className="font-semibold">{alert.title}</p>
-                  <Badge variant={alert.severity === 'destructive' ? 'destructive' : 'outline'}>{alert.severity === "destructive" ? "High" : "Low"}</Badge>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {alert.description}
-                </p>
+                  <p className="font-semibold">{weather.temperature}</p>
+                  <p className="text-sm text-muted-foreground">Temperature</p>
               </div>
             </div>
-          ))}
+             <div className="flex items-start gap-4">
+              <div className="w-8 h-8 flex-shrink-0 pt-1">
+                <Wind className="w-6 h-6 text-muted-foreground" />
+              </div>
+              <div>
+                  <p className="font-semibold">{weather.wind}</p>
+                   <p className="text-sm text-muted-foreground">Wind</p>
+              </div>
+            </div>
+             <div className="flex items-start gap-4">
+              <div className="w-8 h-8 flex-shrink-0 pt-1">
+                <Icon className="w-6 h-6 text-muted-foreground" />
+              </div>
+              <div>
+                  <p className="font-semibold">{weather.description}</p>
+                   <p className="text-sm text-muted-foreground">Forecast</p>
+              </div>
+            </div>
         </div>
       </CardContent>
     </Card>
   );
 }
 
-function MarketPrices() {
-  const prices = [
-    { crop: "Tomato", market: "Mandi, District A", price: "₹2,500/q", trend: "up" },
-    { crop: "Wheat", market: "Bazaar, District B", price: "₹2,100/q", trend: "stable" },
-    { crop: "Onion", market: "Mandi, District A", price: "₹1,800/q", trend: "down" },
-    { crop: "Potato", market: "Chowk, District C", price: "₹1,500/q", trend: "up" },
-    { crop: "Rice (Basmati)", market: "Bazaar, District B", price: "₹7,800/q", trend: "stable" },
-  ];
+
+function MarketPrices({ prices, location }: { prices: MarketPrice[], location: string | null }) {
+   if (!prices || prices.length === 0) {
+     return (
+       <Card>
+        <CardHeader>
+          <CardTitle>Market Price Tracking</CardTitle>
+          <CardDescription>
+            Enable location to see local prices.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex items-center justify-center h-48">
+             <p className="text-sm text-muted-foreground">No market data.</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
 
   const TrendIndicator = ({ trend }: { trend: string }) => {
     if (trend === "up") return <span className="text-green-600">▲</span>;
@@ -94,7 +120,7 @@ function MarketPrices() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Market Price Tracking</CardTitle>
+        <CardTitle>Market Prices in {location}</CardTitle>
         <CardDescription>
           Current prices for key crops in nearby markets.
         </CardDescription>
@@ -129,17 +155,83 @@ function MarketPrices() {
 }
 
 export default function DashboardPage() {
+  const [location, setLocation] = useState<string | null>(null);
+  const [weather, setWeather] = useState<any>(null);
+  const [prices, setPrices] = useState<MarketPrice[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchLocationAndData = () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            const { latitude, longitude } = position.coords;
+            // In a real app, you'd use a reverse geocoding service here.
+            // For now, we'll simulate a location name. We'll use a known location for the demo.
+            const demoLocation = "Punjab, India"; 
+            setLocation(demoLocation);
+
+            try {
+              const [weatherData, marketData] = await Promise.all([
+                getCurrentWeather({ location: demoLocation }),
+                getMarketPrices({ location: demoLocation })
+              ]);
+              setWeather({...weatherData, location: demoLocation});
+              setPrices(marketData.prices);
+            } catch (error) {
+              console.error("Error fetching data:", error);
+              toast({
+                variant: "destructive",
+                title: "Failed to fetch data",
+                description: "Could not retrieve weather or market prices.",
+              });
+            } finally {
+              setLoading(false);
+            }
+          },
+          (error) => {
+            console.error("Error fetching location:", error);
+            toast({
+              variant: "destructive",
+              title: "Location access denied",
+              description: "Please enable location access to see local data.",
+            });
+            setLoading(false);
+          }
+        );
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Location not supported",
+          description: "Your browser does not support geolocation.",
+        });
+        setLoading(false);
+      }
+    };
+
+    fetchLocationAndData();
+  }, [toast]);
+
+
   return (
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
           <CardTitle>Welcome to Mitti Gyan!</CardTitle>
-          <CardDescription>Your AI-powered farming assistant. Here's a summary for your farm today.</CardDescription>
+          <CardDescription>
+            {loading 
+              ? "Fetching local data..." 
+              : location 
+              ? `Showing data for ${location}.` 
+              : "Your AI-powered farming assistant. Enable location for local insights."}
+          </CardDescription>
+           {loading && <div className="flex items-center gap-2 pt-2"><Loader2 className="h-4 w-4 animate-spin" /><span>Loading...</span></div>}
         </CardHeader>
       </Card>
       <div className="grid gap-6 md:grid-cols-2">
-        <WeatherAlerts />
-        <MarketPrices />
+        <WeatherAlerts weather={weather} />
+        <MarketPrices prices={prices} location={location} />
       </div>
     </div>
   );
