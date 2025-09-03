@@ -33,7 +33,6 @@ const formSchema = z.object({
   phosphorus: z.number().min(0).max(100),
   potassium: z.number().min(0).max(100),
   soilType: z.string().min(1, { message: "Soil type is required." }),
-  weatherConditions: z.string().min(1, { message: "Weather is required." }),
   cropHistory: z.string().min(3, { message: "Please provide crop history." }),
   advancedDetails: z.string().optional(),
 });
@@ -53,7 +52,6 @@ export default function CropAdvisoryPage() {
       phosphorus: 50,
       potassium: 50,
       soilType: "",
-      weatherConditions: "",
       cropHistory: "",
       advancedDetails: "",
     },
@@ -63,13 +61,11 @@ export default function CropAdvisoryPage() {
     setLoading(true);
     setResult(null);
     const soilData = `pH: ${values.soilPh}, Nitrogen: ${values.nitrogen}%, Phosphorus: ${values.phosphorus}%, Potassium: ${values.potassium}%, Soil Type: ${values.soilType}. ${values.advancedDetails}`;
-    const weather = values.weatherConditions;
     
     try {
       const recommendation = await getCropRecommendation({
         location: values.location,
         soilData: soilData,
-        weatherConditions: weather,
         cropHistory: values.cropHistory,
       });
       setResult(recommendation);
@@ -104,6 +100,7 @@ export default function CropAdvisoryPage() {
                     <FormControl>
                       <Input placeholder="e.g., Punjab, India" {...field} />
                     </FormControl>
+                    <FormDescription>Weather will be auto-detected for this location.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -214,32 +211,6 @@ export default function CropAdvisoryPage() {
                         <SelectItem value="Forest">Forest & Mountain Soil</SelectItem>
                         <SelectItem value="Saline">Saline & Alkaline Soil</SelectItem>
                         <SelectItem value="Peaty">Peaty & Marshy Soil</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="weatherConditions"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Weather / Climate</FormLabel>
-                     <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select weather conditions" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Tropical Monsoon">Tropical Monsoon</SelectItem>
-                        <SelectItem value="Tropical Wet and Dry">Tropical Wet and Dry</SelectItem>
-                        <SelectItem value="Humid Subtropical">Humid Subtropical</SelectItem>
-                        <SelectItem value="Semi-Arid">Semi-Arid</SelectItem>
-                        <SelectItem value="Arid">Arid</SelectItem>
-                        <SelectItem value="Highland">Highland</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />

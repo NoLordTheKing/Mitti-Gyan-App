@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { getCurrentWeather } from '@/services/weather-service';
 
 const CropRecommendationInputSchema = z.object({
   location: z.string().describe('The location of the farm.'),
@@ -17,7 +18,6 @@ const CropRecommendationInputSchema = z.object({
     .describe(
       'The data of the soil. Include pH, nitrogen, phosphorus, potassium, and other relevant nutrients.'
     ),
-  weatherConditions: z.string().describe('The current weather conditions.'),
   cropHistory: z.string().describe('The crop history of the farm.'),
 });
 export type CropRecommendationInput = z.infer<typeof CropRecommendationInputSchema>;
@@ -38,16 +38,16 @@ const prompt = ai.definePrompt({
   name: 'cropRecommendationPrompt',
   input: {schema: CropRecommendationInputSchema},
   output: {schema: CropRecommendationOutputSchema},
+  tools: [getCurrentWeather],
   prompt: `You are an expert agricultural advisor.
 
-You will receive soil data, weather conditions, location, and crop history and use this information to recommend the best crops to plant.
+You will receive soil data, location, and crop history and use this information to recommend the best crops to plant. You MUST use the getCurrentWeather tool to get the current weather conditions for the provided location.
 
 Soil Data: {{{soilData}}}
-Weather Conditions: {{{weatherConditions}}}
 Location: {{{location}}}
 Crop History: {{{cropHistory}}}
 
-Consider all these factors to provide specific crop recommendations and explain your reasoning. Format your response with the recommended crops, followed by your detailed reasoning.
+Consider all these factors, including the weather, to provide specific crop recommendations and explain your reasoning. Format your response with the recommended crops, followed by your detailed reasoning.
 `,
 });
 
