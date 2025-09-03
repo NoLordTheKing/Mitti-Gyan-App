@@ -16,25 +16,25 @@ const schemes = [
     title: "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
     description: "An insurance service for farmers for their yields. It provides financial support to farmers suffering crop loss/damage arising out of unforeseen events.",
     tags: ["Insurance", "All India"],
-    link: "#",
+    link: "https://pmfby.gov.in/",
   },
   {
     title: "Kisan Credit Card (KCC) Scheme",
     description: "Provides farmers with timely access to credit for their cultivation needs as well as for non-farm activities.",
     tags: ["Credit", "Finance", "All India"],
-    link: "#",
+    link: "https://www.india.gov.in/spotlight/kisan-credit-card-scheme",
   },
   {
     title: "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
     description: "A central sector scheme with 100% funding from the Government of India that provides income support to all landholding farmer families.",
     tags: ["Income Support", "All India"],
-    link: "#",
+    link: "https://pmkisan.gov.in/",
   },
   {
     title: "Soil Health Card Scheme",
     description: "A scheme to issue soil health cards to farmers every two years to provide a basis to address nutritional deficiencies in soil.",
     tags: ["Soil Health", "Advisory"],
-    link: "#",
+    link: "https://soilhealth.dac.gov.in/",
   },
 ];
 
