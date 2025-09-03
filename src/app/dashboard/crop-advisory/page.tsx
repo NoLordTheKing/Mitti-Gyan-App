@@ -61,12 +61,12 @@ export default function CropAdvisoryPage() {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          // In a real app, you'd use a reverse geocoding service here.
-          // For this prototype, we'll use a hardcoded location.
-          form.setValue("location", "Punjab, India");
+          const { latitude, longitude } = position.coords;
+          const locationString = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+          form.setValue("location", locationString);
           toast({
             title: "Location Fetched",
-            description: "Your location has been set to Punjab, India.",
+            description: `Your location has been set to: ${locationString}`,
           });
         },
         (error) => {
@@ -130,7 +130,7 @@ export default function CropAdvisoryPage() {
                     <FormLabel>Location</FormLabel>
                     <div className="flex gap-2">
                       <FormControl>
-                        <Input placeholder="e.g., Punjab, India" {...field} />
+                        <Input placeholder="e.g., 28.6139, 77.2090" {...field} />
                       </FormControl>
                       <Button type="button" variant="outline" size="icon" onClick={handleLocationFetch}>
                         <MapPin className="h-4 w-4" />
@@ -329,6 +329,7 @@ export default function CropAdvisoryPage() {
                 <div>
                     <h3 className="font-semibold text-lg">Recommended Crops</h3>
                     <p className="text-muted-foreground whitespace-pre-wrap">{result.recommendedCrops}</p>
+
                 </div>
                 <div>
                     <h3 className="font-semibold text-lg">Reasoning</h3>
