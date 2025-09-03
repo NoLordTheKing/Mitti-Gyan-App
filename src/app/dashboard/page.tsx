@@ -40,10 +40,11 @@ function WeatherAlerts({ weather }: { weather: any }) {
   }
 
   const getWeatherIcon = (description: string) => {
-    if (description.includes('rain') || description.includes('showers')) return CloudDrizzle;
-    if (description.includes('sun') || description.includes('clear')) return Sun;
-    if (description.includes('wind')) return Wind;
-    if (description.includes('frost')) return ThermometerSnowflake;
+    const desc = description.toLowerCase();
+    if (desc.includes('rain') || desc.includes('showers')) return CloudDrizzle;
+    if (desc.includes('sun') || desc.includes('clear')) return Sun;
+    if (desc.includes('wind')) return Wind;
+    if (desc.includes('frost')) return ThermometerSnowflake;
     return Sun;
   }
 
@@ -120,7 +121,7 @@ function MarketPrices({ prices, location }: { prices: MarketPrice[], location: s
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Market Prices in {location}</CardTitle>
+        <CardTitle>Market Prices near you</CardTitle>
         <CardDescription>
           Current prices for key crops in nearby markets.
         </CardDescription>
@@ -167,17 +168,15 @@ export default function DashboardPage() {
         navigator.geolocation.getCurrentPosition(
           async (position) => {
             const { latitude, longitude } = position.coords;
-            // In a real app, you'd use a reverse geocoding service here.
-            // For now, we'll simulate a location name. We'll use a known location for the demo.
-            const demoLocation = "Punjab, India"; 
-            setLocation(demoLocation);
+            const currentLocation = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+            setLocation(currentLocation);
 
             try {
               const [weatherData, marketData] = await Promise.all([
-                getCurrentWeather({ location: demoLocation }),
-                getMarketPrices({ location: demoLocation })
+                getCurrentWeather({ location: currentLocation }),
+                getMarketPrices({ location: currentLocation })
               ]);
-              setWeather({...weatherData, location: demoLocation});
+              setWeather({...weatherData, location: `Your Location`});
               setPrices(marketData.prices);
             } catch (error) {
               console.error("Error fetching data:", error);
@@ -223,7 +222,7 @@ export default function DashboardPage() {
             {loading 
               ? "Fetching local data..." 
               : location 
-              ? `Showing data for ${location}.` 
+              ? `Showing data for your location.` 
               : "Your AI-powered farming assistant. Enable location for local insights."}
           </CardDescription>
            {loading && <div className="flex items-center gap-2 pt-2"><Loader2 className="h-4 w-4 animate-spin" /><span>Loading...</span></div>}

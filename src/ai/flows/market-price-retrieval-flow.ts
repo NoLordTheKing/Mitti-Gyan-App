@@ -19,7 +19,7 @@ const MarketPriceSchema = z.object({
 export type MarketPrice = z.infer<typeof MarketPriceSchema>;
 
 const MarketPriceRetrievalInputSchema = z.object({
-  location: z.string().describe('The location for which to retrieve market prices (e.g., "Nashik, India").'),
+  location: z.string().describe('The location for which to retrieve market prices (e.g., "Nashik, India" or "28.61, 77.20").'),
 });
 export type MarketPriceRetrievalInput = z.infer<typeof MarketPriceRetrievalInputSchema>;
 
@@ -35,8 +35,6 @@ export async function getMarketPrices(
   return marketPriceRetrievalFlow(input);
 }
 
-
-// This defines the tool that the AI can use.
 const marketPriceTool = ai.defineTool(
     {
         name: 'getMarketPrices',
@@ -48,6 +46,17 @@ const marketPriceTool = ai.defineTool(
         // In a real app, you would fetch this data from an API like Agmarknet.
         // For this example, we'll return some static data based on location.
         console.log(`Fetching market prices for ${location}`);
+        
+        // Simple check to see if the location is likely coordinates
+        if (location.match(/^-?\d+\.\d+,\s*-?\d+\.\d+$/)) {
+            return {
+                 prices: [
+                    { crop: "Soybean", market: "Local Mandi (GPS)", price: "₹4,500/q", trend: "up" },
+                    { crop: "Corn", market: "District Market (GPS)", price: "₹2,100/q", trend: "stable" },
+                ]
+            }
+        }
+        
         if (location.toLowerCase().includes('punjab')) {
             return {
                 prices: [
@@ -70,7 +79,6 @@ const marketPriceTool = ai.defineTool(
 );
 
 
-// This defines the flow that uses the tool.
 const marketPriceRetrievalFlow = ai.defineFlow(
   {
     name: 'marketPriceRetrievalFlow',
