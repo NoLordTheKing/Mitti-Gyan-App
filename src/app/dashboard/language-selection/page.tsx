@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Check, Globe } from "lucide-react";
@@ -10,27 +11,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-
-const languages = [
-  { code: "en", name: "English" },
-  { code: "hi", name: "हिन्दी (Hindi)" },
-  { code: "ta", name: "தமிழ் (Tamil)" },
-  { code: "te", name: "తెలుగు (Telugu)" },
-];
+import { useLanguage, languages } from "@/hooks/use-language";
 
 export default function LanguageSelectionPage() {
   const router = useRouter();
-  const [selectedLanguage, setSelectedLanguage] = useState("en");
-
-  const handleLanguageChange = (langCode: string) => {
-    setSelectedLanguage(langCode);
-  };
+  const { language, setLanguage } = useLanguage();
 
   const handleSave = () => {
-    // Here you would typically save the language preference to a cookie or user profile
-    // and then use a library like 'next-international' or 'react-i18next' to load the correct translations.
-    // For this prototype, we'll just navigate back to the dashboard.
+    // Navigate back to the dashboard after saving.
     router.push("/dashboard");
   };
 
@@ -52,12 +40,12 @@ export default function LanguageSelectionPage() {
           {languages.map((lang) => (
             <Button
               key={lang.code}
-              variant={selectedLanguage === lang.code ? "default" : "outline"}
+              variant={language === lang.code ? "default" : "outline"}
               className="w-full justify-between"
-              onClick={() => handleLanguageChange(lang.code)}
+              onClick={() => setLanguage(lang.code)}
             >
               {lang.name}
-              {selectedLanguage === lang.code && <Check className="h-5 w-5" />}
+              {language === lang.code && <Check className="h-5 w-5" />}
             </Button>
           ))}
           <Button onClick={handleSave} className="w-full mt-4">

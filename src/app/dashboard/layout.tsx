@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -20,16 +21,18 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "@/components/icons";
+import { ThemeToggleButton } from "@/components/theme-toggle-button";
+import { useLanguage } from "@/hooks/use-language";
 
 const navigationItems = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/crop-advisory", label: "Crop Advisory", icon: BrainCircuit },
-  { href: "/dashboard/fertilizer-guidance", label: "Fertilizer Guide", icon: FlaskConical },
-  { href: "/dashboard/pest-detection", label: "Pest Detection", icon: Bug },
-  { href: "/dashboard/yield-prediction", label: "Yield Prediction", icon: LineChart },
-  { href: "/dashboard/market-price-prediction", label: "Market Prices", icon: TrendingUp },
-  { href: "/dashboard/community-forum", label: "Community Forum", icon: Users },
-  { href: "/dashboard/government-schemes", label: "Govt. Schemes", icon: Building },
+  { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
+  { href: "/dashboard/crop-advisory", labelKey: "cropAdvisory", icon: BrainCircuit },
+  { href: "/dashboard/fertilizer-guidance", labelKey: "fertilizerGuide", icon: FlaskConical },
+  { href: "/dashboard/pest-detection", labelKey: "pestDetection", icon: Bug },
+  { href: "/dashboard/yield-prediction", labelKey: "yieldPrediction", icon: LineChart },
+  { href: "/dashboard/market-price-prediction", labelKey: "marketPrices", icon: TrendingUp },
+  { href: "/dashboard/community-forum", labelKey: "communityForum", icon: Users },
+  { href: "/dashboard/government-schemes", labelKey: "govtSchemes", icon: Building },
 ];
 
 export default function DashboardLayout({
@@ -39,15 +42,16 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
+  const { t } = useLanguage();
 
   const NavLink = ({
     href,
-    label,
+    labelKey,
     icon: Icon,
     isMobile = false,
   }: {
     href: string;
-    label: string;
+    labelKey: string;
     icon: React.ElementType;
     isMobile?: boolean;
   }) => (
@@ -60,7 +64,7 @@ export default function DashboardLayout({
       )}
     >
       <Icon className="h-4 w-4" />
-      {label}
+      {t(`nav.${labelKey}`)}
     </Link>
   );
 
@@ -122,6 +126,7 @@ export default function DashboardLayout({
           </Sheet>
           <div className="w-full flex-1">
           </div>
+          <ThemeToggleButton />
           <Link href="/dashboard/language-selection">
             <Button variant="secondary" size="icon" className="rounded-full">
               <Globe className="h-5 w-5" />

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -19,8 +20,17 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { CloudDrizzle, Sun, ThermometerSnowflake, Wind, MapPin, Loader2 } from "lucide-react";
 import { getCurrentWeather } from '@/services/weather-service';
-import { getMarketPrices, type MarketPrice } from '@/ai/flows/market-price-retrieval-flow';
+import { getMarketPrices } from '@/ai/flows/market-price-retrieval-flow';
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from '@/hooks/use-language';
+
+type MarketPrice = {
+  crop: string;
+  market: string;
+  price: string;
+  trend: 'up' | 'down' | 'stable';
+};
+
 
 function WeatherAlerts({ weather }: { weather: any }) {
   if (!weather) {
@@ -161,6 +171,7 @@ export default function DashboardPage() {
   const [prices, setPrices] = useState<MarketPrice[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const fetchLocationAndData = () => {
@@ -217,15 +228,15 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
-          <CardTitle>Welcome to Mitti Gyan!</CardTitle>
+          <CardTitle>{t('welcome')}</CardTitle>
           <CardDescription>
             {loading 
-              ? "Fetching local data..." 
+              ? t('fetchingLocalData') 
               : location 
-              ? `Showing data for your location.` 
-              : "Your AI-powered farming assistant. Enable location for local insights."}
+              ? t('showingLocalData')
+              : t('enableLocation')}
           </CardDescription>
-           {loading && <div className="flex items-center gap-2 pt-2"><Loader2 className="h-4 w-4 animate-spin" /><span>Loading...</span></div>}
+           {loading && <div className="flex items-center gap-2 pt-2"><Loader2 className="h-4 w-4 animate-spin" /><span>{t('loading')}</span></div>}
         </CardHeader>
       </Card>
       <div className="grid gap-6 md:grid-cols-2">
