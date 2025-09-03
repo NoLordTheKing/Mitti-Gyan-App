@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Sparkles, Bot, FlaskConical } from "lucide-react";
+import { Loader2, Sparkles, Bot, FlaskConical, ChevronDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -20,32 +20,52 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { getFertilizerGuidance, type FertilizerGuidanceOutput } from "@/ai/flows/fertilizer-guidance-from-soil-data";
 import { useToast } from "@/hooks/use-toast";
+import { Slider } from "@/components/ui/slider";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 const formSchema = z.object({
-  soilData: z.string().min(10, { message: "Please provide some soil data." }),
-  cropType: z.string().min(2, { message: "Crop type is required." }),
   location: z.string().min(2, { message: "Location is required." }),
+  cropType: z.string().min(2, { message: "Crop type is required." }),
+  soilPh: z.coerce.number().min(0).max(14),
+  nitrogen: z.number().min(0).max(100),
+  phosphorus: z.number().min(0).max(100),
+  potassium: z.number().min(0).max(100),
+  soilType: z.string().min(1, { message: "Soil type is required." }),
+  advancedDetails: z.string().optional(),
 });
 
 export default function FertilizerGuidancePage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<FertilizerGuidanceOutput | null>(null);
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      soilData: "e.g., pH 7.2, Nitrogen: high, Phosphorus: low, Clay soil",
-      cropType: "e.g., Maize",
-      location: "e.g., Haryana, India",
+      location: "",
+      cropType: "",
+      soilPh: 7,
+      nitrogen: 50,
+      phosphorus: 50,
+      potassium: 50,
+      soilType: "",
+      advancedDetails: "",
     },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     setResult(null);
+    const soilData = `pH: ${values.soilPh}, Nitrogen: ${values.nitrogen}%, Phosphorus: ${values.phosphorus}%, Potassium: ${values.potassium}%, Soil Type: ${values.soilType}. ${values.advancedDetails || ''}`;
+
     try {
-      const guidance = await getFertilizerGuidance(values);
+      const guidance = await getFertilizerGuidance({
+        soilData: soilData,
+        cropType: values.cropType,
+        location: values.location,
+      });
       setResult(guidance);
     } catch (error) {
       console.error("Error getting fertilizer guidance:", error);
@@ -68,15 +88,15 @@ export default function FertilizerGuidancePage() {
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
                 control={form.control}
-                name="soilData"
+                name="location"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Soil Data</FormLabel>
+                    <FormLabel>Location</FormLabel>
                     <FormControl>
-                      <Textarea {...field} />
+                      <Input placeholder="e.g., Punjab, India" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -95,19 +115,136 @@ export default function FertilizerGuidancePage() {
                   </FormItem>
                 )}
               />
+
               <FormField
                 control={form.control}
-                name="location"
+                name="soilPh"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Location</FormLabel>
+                    <FormLabel>Soil pH</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Punjab, India" {...field} />
+                      <Input type="number" step="0.1" placeholder="e.g., 7.0" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+              
+              <FormField
+                control={form.control}
+                name="nitrogen"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nitrogen (N)</FormLabel>
+                    <FormControl>
+                       <Slider
+                        min={0}
+                        max={100}
+                        step={1}
+                        value={[field.value]}
+                        onValueChange={(value) => field.onChange(value[0])}
+                      />
+                    </FormControl>
+                     <FormDescription>Value: {field.value}%</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+               <FormField
+                control={form.control}
+                name="phosphorus"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Phosphorus (P)</FormLabel>
+                    <FormControl>
+                       <Slider
+                        min={0}
+                        max={100}
+                        step={1}
+                        value={[field.value]}
+                        onValueChange={(value) => field.onChange(value[0])}
+                      />
+                    </FormControl>
+                     <FormDescription>Value: {field.value}%</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+               <FormField
+                control={form.control}
+                name="potassium"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Potassium (K)</FormLabel>
+                    <FormControl>
+                       <Slider
+                        min={0}
+                        max={100}
+                        step={1}
+                        value={[field.value]}
+                        onValueChange={(value) => field.onChange(value[0])}
+                      />
+                    </FormControl>
+                     <FormDescription>Value: {field.value}%</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="soilType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Soil Type</FormLabel>
+                     <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a soil type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Alluvial">Alluvial Soil</SelectItem>
+                        <SelectItem value="Black">Black Soil</SelectItem>
+                        <SelectItem value="Red">Red Soil</SelectItem>
+                        <SelectItem value="Laterite">Laterite Soil</SelectItem>
+                        <SelectItem value="Arid">Arid Soil</SelectItem>
+                        <SelectItem value="Forest">Forest & Mountain Soil</SelectItem>
+                        <SelectItem value="Saline">Saline & Alkaline Soil</SelectItem>
+                        <SelectItem value="Peaty">Peaty & Marshy Soil</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
+                <CollapsibleTrigger asChild>
+                   <Button variant="link" className="p-0 text-primary">
+                    <ChevronDown className={`mr-2 h-4 w-4 transition-transform ${isAdvancedOpen && 'rotate-180'}`} />
+                    Advanced Details (Optional)
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="space-y-4 pt-2">
+                   <FormField
+                      control={form.control}
+                      name="advancedDetails"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Other Soil & Water Details</FormLabel>
+                          <FormControl>
+                            <Textarea placeholder="e.g., Organic Carbon: 0.5%, Water Salinity: low, Irrigation source: Canal" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                </CollapsibleContent>
+              </Collapsible>
+
+
               <Button type="submit" disabled={loading} className="w-full">
                 {loading ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -140,18 +277,30 @@ export default function FertilizerGuidancePage() {
                 </div>
             </CardHeader>
             <CardContent className="space-y-4">
-                <div>
-                    <h3 className="font-semibold text-lg">Fertilizer Recommendation</h3>
-                    <p className="text-muted-foreground whitespace-pre-wrap">{result.fertilizerRecommendation}</p>
-                </div>
-                <div>
-                    <h3 className="font-semibold text-lg">Application Instructions</h3>
-                    <p className="text-muted-foreground whitespace-pre-wrap">{result.applicationInstructions}</p>
-                </div>
-                <div>
-                    <h3 className="font-semibold text-lg">Expected Benefits</h3>
-                    <p className="text-muted-foreground whitespace-pre-wrap">{result.expectedBenefits}</p>
-                </div>
+                <Card>
+                    <CardHeader className="pb-2">
+                        <CardTitle className="text-lg">Fertilizer Recommendation</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground whitespace-pre-wrap">{result.fertilizerRecommendation}</p>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="pb-2">
+                        <CardTitle className="text-lg">Application Instructions</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground whitespace-pre-wrap">{result.applicationInstructions}</p>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="pb-2">
+                        <CardTitle className="text-lg">Expected Benefits</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground whitespace-pre-wrap">{result.expectedBenefits}</p>
+                    </CardContent>
+                </Card>
             </CardContent>
           </Card>
         )}
