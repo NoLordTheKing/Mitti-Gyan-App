@@ -6,6 +6,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2, Sparkles, Bot, TrendingUp, ArrowUp, ArrowDown, Minus, User } from "lucide-react";
+import { Line, LineChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts";
+
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,6 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { predictMarketPrice, type MarketPricePredictionOutput } from "@/ai/flows/market-price-prediction-flow";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 
 const formSchema = z.object({
   crop: z.string().min(2, { message: "Crop name is required." }),
@@ -29,6 +32,73 @@ const formSchema = z.object({
   timeframe: z.string().min(2, { message: "Timeframe is required." }),
   historicalPriceData: z.string().min(10, { message: "Please provide some historical price data." }),
 });
+
+const TrendIndicator = ({ trend }: { trend: 'up' | 'down' | 'stable' | undefined }) => {
+    if (trend === "up") return <span className="flex items-center text-green-600"><ArrowUp className="mr-1 h-4 w-4" /> UP</span>;
+    if (trend === "down") return <span className="flex items-center text-destructive"><ArrowDown className="mr-1 h-4 w-4" /> DOWN</span>;
+    if (trend === "stable") return <span className="flex items-center text-muted-foreground"><Minus className="mr-1 h-4 w-4" /> STABLE</span>;
+    return null;
+};
+
+// NOTE: In a real application, you'd parse the user's historical data
+// or fetch it from an API to create a proper data series for the chart.
+// For this prototype, we'll generate some illustrative mock data.
+const generateMockChartData = (predictedPrice: string, trend: string) => {
+    const price = parseFloat(predictedPrice.replace(/[^0-9.-]+/g,""));
+    const data = [
+        { month: "Jan", price: price * 0.9 },
+        { month: "Feb", price: price * 0.95 },
+        { month: "Mar", price: price * 0.92 },
+        { month: "Apr", price: price * 1.0 },
+    ];
+    let forecastPrice;
+    if (trend === 'up') {
+        forecastPrice = price * 1.1;
+    } else if (trend === 'down') {
+        forecastPrice = price * 0.9;
+    } else {
+        forecastPrice = price;
+    }
+    data.push({ month: "May (Forecast)", price: forecastPrice });
+    return data;
+}
+
+const PriceChart = ({ data }: { data: any[] }) => {
+    return (
+        <div className="w-full h-48">
+             <ChartContainer config={{
+                price: {
+                    label: "Price (₹)",
+                    color: "hsl(var(--chart-1))",
+                },
+                }} className="h-full w-full">
+                <LineChart
+                    data={data}
+                    margin={{
+                        top: 5,
+                        right: 20,
+                        left: -10,
+                        bottom: 0,
+                    }}
+                >
+                    <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} fontSize={12}/>
+                    <YAxis tickLine={false} axisLine={false} tickMargin={8} fontSize={12} domain={['dataMin - 100', 'dataMax + 100']} />
+                     <Tooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
+                    <Legend />
+                    <Line
+                        type="monotone"
+                        dataKey="price"
+                        stroke="hsl(var(--primary))"
+                        strokeWidth={2}
+                        dot={true}
+                        name="Price (₹/q)"
+                    />
+                </LineChart>
+            </ChartContainer>
+        </div>
+    );
+};
+
 
 export default function MarketPricePredictionPage() {
   const [loading, setLoading] = useState(false);
@@ -64,13 +134,8 @@ export default function MarketPricePredictionPage() {
       setLoading(false);
     }
   }
-
-  const TrendIndicator = ({ trend }: { trend: string | undefined }) => {
-    if (trend === "up") return <span className="flex items-center text-green-600"><ArrowUp className="mr-1 h-4 w-4" /> UP</span>;
-    if (trend === "down") return <span className="flex items-center text-destructive"><ArrowDown className="mr-1 h-4 w-4" /> DOWN</span>;
-    if (trend === "stable") return <span className="flex items-center text-muted-foreground"><Minus className="mr-1 h-4 w-4" /> STABLE</span>;
-    return null;
-  };
+  
+  const mockChartData = result ? generateMockChartData(result.predictedPrice, result.trend) : [];
 
   return (
     <div className="grid gap-6 md:grid-cols-2">
@@ -184,11 +249,17 @@ export default function MarketPricePredictionPage() {
                           <p className="font-semibold text-primary">AI Price Forecast</p>
                           <p className="text-xl font-bold">{result.predictedPrice}</p>
                       </div>
-                       <div>
-                          <p className="font-semibold text-primary">Trend</p>
-                          <div className="text-lg font-bold">
-                            <TrendIndicator trend={result.trend} />
-                          </div>
+                       <div className="grid grid-cols-2 gap-2">
+                            <div>
+                                <p className="font-semibold text-primary">Trend</p>
+                                <div className="text-lg font-bold">
+                                    <TrendIndicator trend={result.trend} />
+                                </div>
+                            </div>
+                        </div>
+                         <div>
+                          <p className="font-semibold text-primary">Price Trend Graph</p>
+                           <PriceChart data={mockChartData} />
                       </div>
                       <div>
                           <p className="font-semibold text-primary">Analysis</p>
