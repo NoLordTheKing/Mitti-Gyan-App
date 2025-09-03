@@ -37,10 +37,10 @@ export default function YieldPredictionPage() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      cropType: "e.g., Wheat",
-      location: "e.g., Punjab, India",
-      historicalData: "e.g., Last 5 years average yield was 45 quintals/acre. Max was 50, min was 40.",
-      realTimeData: "e.g., Current season: good monsoon, soil moisture is optimal, no major pest attacks reported.",
+      cropType: "",
+      location: "",
+      historicalData: "",
+      realTimeData: "",
     },
   });
 
@@ -105,7 +105,7 @@ export default function YieldPredictionPage() {
                   <FormItem>
                     <FormLabel>Historical Data</FormLabel>
                     <FormControl>
-                      <Textarea {...field} />
+                      <Textarea placeholder="e.g., Last 5 years average yield was 45 quintals/acre. Max was 50, min was 40." {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -118,7 +118,7 @@ export default function YieldPredictionPage() {
                   <FormItem>
                     <FormLabel>Real-time Data</FormLabel>
                     <FormControl>
-                      <Textarea {...field} />
+                      <Textarea placeholder="e.g., Current season: good monsoon, soil moisture is optimal, no major pest attacks reported." {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

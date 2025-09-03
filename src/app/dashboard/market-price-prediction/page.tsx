@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Sparkles, Bot, TrendingUp } from "lucide-react";
+import { Loader2, Sparkles, Bot, TrendingUp, ArrowUp, ArrowDown, Minus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -36,10 +36,10 @@ export default function MarketPricePredictionPage() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      crop: "e.g., Onion",
-      market: "e.g., Mandi, District A",
-      timeframe: "e.g., next 2 weeks",
-      historicalPriceData: "e.g., Last month: ₹1800/q. Last year same time: ₹1500/q. Recent government policy change on exports.",
+      crop: "",
+      market: "",
+      timeframe: "",
+      historicalPriceData: "",
     },
   });
 
@@ -62,9 +62,9 @@ export default function MarketPricePredictionPage() {
   }
 
   const TrendIndicator = ({ trend }: { trend: string | undefined }) => {
-    if (trend === "up") return <span className="text-green-600">▲ UP</span>;
-    if (trend === "down") return <span className="text-destructive">▼ DOWN</span>;
-    if (trend === "stable") return <span className="text-muted-foreground">─ STABLE</span>;
+    if (trend === "up") return <span className="flex items-center text-green-600"><ArrowUp className="mr-1 h-4 w-4" /> UP</span>;
+    if (trend === "down") return <span className="flex items-center text-destructive"><ArrowDown className="mr-1 h-4 w-4" /> DOWN</span>;
+    if (trend === "stable") return <span className="flex items-center text-muted-foreground"><Minus className="mr-1 h-4 w-4" /> STABLE</span>;
     return null;
   };
 
@@ -124,7 +124,7 @@ export default function MarketPricePredictionPage() {
                   <FormItem>
                     <FormLabel>Historical Price Data & Context</FormLabel>
                     <FormControl>
-                      <Textarea {...field} />
+                      <Textarea placeholder="e.g., Last month: ₹1800/q. Last year same time: ₹1500/q. Recent government policy change on exports." {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
