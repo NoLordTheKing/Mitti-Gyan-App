@@ -24,6 +24,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Progress } from "@/components/ui/progress";
 
 const formSchema = z.object({
   location: z.string().min(2, { message: "Location is required." }),
@@ -124,8 +125,15 @@ export default function FertilizerGuidancePage() {
                   <FormItem>
                     <FormLabel>Soil pH</FormLabel>
                     <FormControl>
-                      <Input type="number" step="0.1" placeholder="e.g., 7.0" {...field} />
+                       <Slider
+                        min={0}
+                        max={14}
+                        step={0.1}
+                        value={[field.value]}
+                        onValueChange={(value) => field.onChange(value[0])}
+                      />
                     </FormControl>
+                    <FormDescription>Current pH: {field.value}</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -284,6 +292,29 @@ export default function FertilizerGuidancePage() {
                     </CardHeader>
                     <CardContent>
                         <p className="text-muted-foreground whitespace-pre-wrap">{result.fertilizerRecommendation}</p>
+                         <div className="space-y-4 mt-4">
+                          <div>
+                            <div className="flex justify-between mb-1">
+                              <span className="text-sm font-medium text-muted-foreground">Nitrogen (N)</span>
+                              <span className="text-sm font-medium">{form.getValues().nitrogen}%</span>
+                            </div>
+                            <Progress value={form.getValues().nitrogen} className="h-2" />
+                          </div>
+                          <div>
+                            <div className="flex justify-between mb-1">
+                              <span className="text-sm font-medium text-muted-foreground">Phosphorus (P)</span>
+                              <span className="text-sm font-medium">{form.getValues().phosphorus}%</span>
+                            </div>
+                            <Progress value={form.getValues().phosphorus} className="h-2" />
+                          </div>
+                           <div>
+                            <div className="flex justify-between mb-1">
+                              <span className="text-sm font-medium text-muted-foreground">Potassium (K)</span>
+                              <span className="text-sm font-medium">{form.getValues().potassium}%</span>
+                            </div>
+                            <Progress value={form.getValues().potassium} className="h-2" />
+                          </div>
+                        </div>
                     </CardContent>
                 </Card>
                  <Card>
