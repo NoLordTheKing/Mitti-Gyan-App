@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -36,6 +37,30 @@ const schemes = [
     tags: ["Soil Health", "Advisory"],
     link: "https://soilhealth.dac.gov.in/",
   },
+  {
+    title: "Pradhan Mantri Krishi Sinchayee Yojana (PMKSY)",
+    description: "Aims to enhance water access and efficiency with the motto 'Har Khet Ko Pani'. It focuses on creating irrigation infrastructure and promoting water-saving techniques.",
+    tags: ["Irrigation", "Water Conservation"],
+    link: "https://pmksy.gov.in/",
+  },
+  {
+    title: "National Agriculture Market (eNAM)",
+    description: "A pan-India electronic trading portal that networks existing APMC mandis to create a unified national market for agricultural commodities.",
+    tags: ["Market", "Trading", "e-Governance"],
+    link: "https://www.enam.gov.in/web/",
+  },
+  {
+    title: "Rashtriya Krishi Vikas Yojana (RKVY)",
+    description: "Aims at achieving 4% annual growth in the agriculture sector by allowing states to choose their own agriculture and allied sector development activities.",
+    tags: ["Development", "State Govt."],
+    link: "https://rkvy.nic.in/",
+  },
+  {
+    title: "Paramparagat Krishi Vikas Yojana (PKVY)",
+    description: "Promotes organic farming through the adoption of organic villages by cluster approach and PGS certification. It encourages farmers to produce organic food.",
+    tags: ["Organic Farming", "Certification"],
+    link: "https://pgsindia-ncof.gov.in/pkvy/index.aspx",
+  },
 ];
 
 export default function GovernmentSchemesPage() {
@@ -49,7 +74,7 @@ export default function GovernmentSchemesPage() {
           </CardDescription>
         </CardHeader>
       </Card>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {schemes.map((scheme, index) => (
           <Card key={index} className="flex flex-col">
             <CardHeader>
