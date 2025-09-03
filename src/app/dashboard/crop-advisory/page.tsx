@@ -58,25 +58,33 @@ export default function CropAdvisoryPage() {
   });
 
   const handleLocationFetch = () => {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        // In a real app, you'd use a reverse geocoding service here.
-        // For this prototype, we'll use a hardcoded location.
-        form.setValue("location", "Punjab, India");
-        toast({
-          title: "Location Fetched",
-          description: "Your location has been set to Punjab, India.",
-        });
-      },
-      (error) => {
-        console.error("Error fetching location:", error);
-        toast({
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          // In a real app, you'd use a reverse geocoding service here.
+          // For this prototype, we'll use a hardcoded location.
+          form.setValue("location", "Punjab, India");
+          toast({
+            title: "Location Fetched",
+            description: "Your location has been set to Punjab, India.",
+          });
+        },
+        (error) => {
+          console.error("Error fetching location:", error);
+          toast({
+            variant: "destructive",
+            title: "Could not fetch location",
+            description: "Please ensure you have granted location permissions.",
+          });
+        }
+      );
+    } else {
+       toast({
           variant: "destructive",
-          title: "Could not fetch location",
-          description: "Please ensure you have granted location permissions.",
+          title: "Location not supported",
+          description: "Your browser does not support geolocation.",
         });
-      }
-    );
+    }
   };
 
 
