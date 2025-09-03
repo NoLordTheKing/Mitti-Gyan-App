@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2, Sparkles, Bot, LineChart, User } from "lucide-react";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +24,7 @@ import { predictYield, type YieldPredictionOutput } from "@/ai/flows/yield-predi
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 
 const formSchema = z.object({
   cropType: z.string().min(2, { message: "Crop type is required." }),
@@ -65,6 +67,10 @@ export default function YieldPredictionPage() {
       setLoading(false);
     }
   }
+
+  const chartData = result ? [
+    { name: "Yield Improvement", value: result.expectedYieldImprovement, fill: "hsl(var(--primary))" },
+  ] : [];
 
   return (
     <div className="grid gap-6 md:grid-cols-2">
@@ -177,6 +183,30 @@ export default function YieldPredictionPage() {
                     <p className="font-semibold text-primary">Predicted Yield</p>
                     <p className="text-xl font-bold">{result.predictedYield}</p>
                 </div>
+                 {result.expectedYieldImprovement > 0 && (
+                  <div>
+                    <p className="font-semibold text-primary">Expected Yield Improvement</p>
+                     <ChartContainer config={{
+                        improvement: {
+                          label: "Improvement",
+                          color: "hsl(var(--chart-1))",
+                        },
+                      }} className="h-[100px] w-full">
+                        <BarChart accessibilityLayer data={chartData} layout="vertical" margin={{ left: 0, right: 0, top: 10, bottom: 10 }}>
+                           <XAxis type="number" dataKey="value" hide={true} domain={[0, 'dataMax + 5']} />
+                           <YAxis type="category" dataKey="name" hide={true} />
+                           <Tooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
+                           <Bar dataKey="value" layout="vertical" radius={5}>
+                              {chartData.map((entry, index) => (
+                                <text key={`label-${index}`} x={10} y={index * 25 + 18} textAnchor="start" fill="hsl(var(--primary-foreground))" fontSize={12}>
+                                  {entry.value}%
+                                </text>
+                              ))}
+                           </Bar>
+                        </BarChart>
+                      </ChartContainer>
+                  </div>
+                 )}
                 <div>
                     <p className="font-semibold text-primary">Confidence</p>
                      <div className="flex items-center gap-2">
@@ -185,7 +215,7 @@ export default function YieldPredictionPage() {
                     </div>
                 </div>
                 <div>
-                    <p className="font-semibold text-primary">Reasoning</p>
+                    <p className="font-semibold text-primary">Why this prediction?</p>
                     <p className="text-sm whitespace-pre-wrap">{result.reasoning}</p>
                 </div>
               </div>

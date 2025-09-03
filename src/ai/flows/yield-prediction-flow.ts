@@ -22,6 +22,7 @@ const YieldPredictionOutputSchema = z.object({
   predictedYield: z.string().describe('The predicted yield for the crop in quintals per acre.'),
   confidence: z.number().describe('The confidence level of the prediction (0-1).'),
   reasoning: z.string().describe('The reasoning behind the prediction.'),
+  expectedYieldImprovement: z.number().describe('The expected yield improvement as a percentage (e.g., 15 for 15%).'),
 });
 export type YieldPredictionOutput = z.infer<typeof YieldPredictionOutputSchema>;
 
@@ -40,7 +41,7 @@ Location: {{{location}}}
 Historical Data: {{{historicalData}}}
 Real-time Data: {{{realTimeData}}}
 
-Provide the predicted yield, a confidence score (0-1), and the reasoning for your prediction.`,
+Provide the predicted yield, a confidence score (0-1), the reasoning for your prediction, and an estimated percentage for the expected yield improvement based on your advice.`,
 });
 
 const yieldPredictionFlow = ai.defineFlow(

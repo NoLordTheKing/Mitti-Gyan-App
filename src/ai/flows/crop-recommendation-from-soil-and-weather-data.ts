@@ -26,7 +26,7 @@ const CropRecommendationOutputSchema = z.object({
   recommendedCrops: z
     .string()
     .describe('The recommended crops based on the provided data.'),
-  reasoning: z.string().describe('The reasoning behind the crop recommendations.'),
+  reasoning: z.string().describe('Why this recommendation? Explain the reasoning behind the crop recommendations in detail.'),
 });
 export type CropRecommendationOutput = z.infer<typeof CropRecommendationOutputSchema>;
 
@@ -47,7 +47,8 @@ Soil Data: {{{soilData}}}
 Location: {{{location}}}
 Crop History: {{{cropHistory}}}
 
-Consider all these factors, including the weather, to provide specific crop recommendations and explain your reasoning. Format your response with the recommended crops, followed by your detailed reasoning.
+Consider all these factors, including the weather, to provide specific crop recommendations.
+Most importantly, answer "Why this recommendation?". Explain your reasoning in a clear, step-by-step manner. Format your response with the recommended crops, followed by your detailed reasoning.
 `,
 });
 

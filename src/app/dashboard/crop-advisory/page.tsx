@@ -349,10 +349,15 @@ export default function CropAdvisoryPage() {
                   <Bot />
                 </AvatarFallback>
               </Avatar>
-              <div className="rounded-lg bg-background border p-3 max-w-sm">
-                <p className="font-semibold text-primary">AI Recommendation</p>
-                <p className="font-bold text-lg">{result.recommendedCrops}</p>
-                <p className="text-sm whitespace-pre-wrap">{result.reasoning}</p>
+              <div className="rounded-lg bg-background border p-3 max-w-sm space-y-3">
+                <div>
+                  <p className="font-semibold text-primary">Recommended Crops</p>
+                  <p className="font-bold text-lg">{result.recommendedCrops}</p>
+                </div>
+                 <div>
+                  <p className="font-semibold text-primary">Why this recommendation?</p>
+                  <p className="text-sm whitespace-pre-wrap">{result.reasoning}</p>
+                </div>
               </div>
             </div>
           </div>
