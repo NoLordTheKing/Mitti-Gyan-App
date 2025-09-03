@@ -1,10 +1,11 @@
+
 "use client";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Sparkles, Bot, ChevronDown, MapPin } from "lucide-react";
+import { Loader2, Sparkles, Bot, ChevronDown, MapPin, User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +25,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 
 const formSchema = z.object({
@@ -40,6 +42,7 @@ const formSchema = z.object({
 export default function CropAdvisoryPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<CropRecommendationOutput | null>(null);
+  const [lastRequest, setLastRequest] = useState<z.infer<typeof formSchema> | null>(null);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
   const { toast } = useToast();
 
@@ -91,6 +94,8 @@ export default function CropAdvisoryPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     setResult(null);
+    setLastRequest(values);
+
     const soilData = `pH: ${values.soilPh}, Nitrogen: ${values.nitrogen}%, Phosphorus: ${values.phosphorus}%, Potassium: ${values.potassium}%, Soil Type: ${values.soilType}. ${values.advancedDetails}`;
     
     try {
@@ -307,36 +312,50 @@ export default function CropAdvisoryPage() {
         </CardContent>
       </Card>
       
-      <div className="space-y-6">
+      <div className="space-y-4">
         {loading && (
-          <Card>
-            <CardContent className="p-6 flex flex-col items-center justify-center h-full min-h-[300px]">
-                <Bot className="h-16 w-16 text-primary animate-bounce" />
-                <p className="mt-4 text-lg font-medium">Analyzing your data...</p>
-                <p className="text-sm text-muted-foreground">Our AI is finding the best crops for you.</p>
-            </CardContent>
-          </Card>
+          <div className="p-6 flex flex-col items-center justify-center h-full min-h-[300px]">
+              <Bot className="h-16 w-16 text-primary animate-bounce" />
+              <p className="mt-4 text-lg font-medium">Analyzing your data...</p>
+              <p className="text-sm text-muted-foreground">Our AI is finding the best crops for you.</p>
+          </div>
         )}
-        {result && (
-          <Card>
-            <CardHeader>
-                <div className="flex items-center gap-2">
-                    <Sparkles className="h-6 w-6 text-accent" />
-                    <CardTitle>AI Recommendation</CardTitle>
-                </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div>
-                    <h3 className="font-semibold text-lg">Recommended Crops</h3>
-                    <p className="text-muted-foreground whitespace-pre-wrap">{result.recommendedCrops}</p>
+        
+        {lastRequest && !loading && !result && (
+            <p>No result</p>
+        )}
 
-                </div>
-                <div>
-                    <h3 className="font-semibold text-lg">Reasoning</h3>
-                    <p className="text-muted-foreground whitespace-pre-wrap">{result.reasoning}</p>
-                </div>
-            </CardContent>
-          </Card>
+        {result && lastRequest && (
+          <div className="space-y-4 rounded-lg bg-muted/50 p-4">
+            {/* User message */}
+            <div className="flex items-start gap-3 justify-end">
+              <div className="rounded-lg bg-primary text-primary-foreground p-3 max-w-sm">
+                <p className="font-semibold">My Request</p>
+                <p className="text-sm">Location: {lastRequest.location}</p>
+                <p className="text-sm">Soil: {lastRequest.soilType}, pH {lastRequest.soilPh}</p>
+                <p className="text-sm">History: {lastRequest.cropHistory}</p>
+              </div>
+              <Avatar>
+                <AvatarFallback>
+                  <User/>
+                </AvatarFallback>
+              </Avatar>
+            </div>
+
+            {/* AI message */}
+            <div className="flex items-start gap-3">
+               <Avatar>
+                <AvatarFallback>
+                  <Bot />
+                </AvatarFallback>
+              </Avatar>
+              <div className="rounded-lg bg-background border p-3 max-w-sm">
+                <p className="font-semibold text-primary">AI Recommendation</p>
+                <p className="font-bold text-lg">{result.recommendedCrops}</p>
+                <p className="text-sm whitespace-pre-wrap">{result.reasoning}</p>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>

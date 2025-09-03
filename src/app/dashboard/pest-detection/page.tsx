@@ -1,8 +1,9 @@
+
 "use client";
 
 import { useState } from "react";
 import Image from "next/image";
-import { Loader2, Sparkles, Bot, Bug } from "lucide-react";
+import { Loader2, Sparkles, Bot, Bug, User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { detectPestDisease, type DetectPestDiseaseOutput } from "@/ai/flows/pest-disease-detection-from-image";
 import { useToast } from "@/hooks/use-toast";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export default function PestDetectionPage() {
   const [loading, setLoading] = useState(false);
@@ -89,42 +91,57 @@ export default function PestDetectionPage() {
         </CardContent>
       </Card>
       
-      <div className="space-y-6">
+      <div className="space-y-4">
         {loading && (
-          <Card>
-            <CardContent className="p-6 flex flex-col items-center justify-center h-full min-h-[300px]">
-                <Bot className="h-16 w-16 text-primary animate-bounce" />
-                <p className="mt-4 text-lg font-medium">Scanning for issues...</p>
-                <p className="text-sm text-muted-foreground">Our AI is inspecting your crop photo.</p>
-            </CardContent>
-          </Card>
+          <div className="p-6 flex flex-col items-center justify-center h-full min-h-[300px]">
+              <Bot className="h-16 w-16 text-primary animate-bounce" />
+              <p className="mt-4 text-lg font-medium">Scanning for issues...</p>
+              <p className="text-sm text-muted-foreground">Our AI is inspecting your crop photo.</p>
+          </div>
         )}
-        {result && (
-          <Card>
-            <CardHeader>
-                <div className="flex items-center gap-2">
-                    <Sparkles className="h-6 w-6 text-accent" />
-                    <CardTitle>AI Analysis Report</CardTitle>
+        {result && preview && (
+           <div className="space-y-4 rounded-lg bg-muted/50 p-4">
+            {/* User message */}
+            <div className="flex items-start gap-3 justify-end">
+              <div className="rounded-lg bg-primary text-primary-foreground p-3 max-w-xs">
+                <p className="font-semibold">My Uploaded Image</p>
+                <div className="relative aspect-video w-full overflow-hidden rounded-lg border mt-2">
+                    <Image src={preview} alt="Crop preview" fill style={{ objectFit: 'cover' }} />
                 </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div>
-                    <h3 className="font-semibold text-lg">Detected Issue</h3>
-                    <p className="text-muted-foreground text-xl font-bold">{result.detectedIssue}</p>
+              </div>
+              <Avatar>
+                <AvatarFallback>
+                  <User/>
+                </AvatarFallback>
+              </Avatar>
+            </div>
+
+            {/* AI message */}
+            <div className="flex items-start gap-3">
+               <Avatar>
+                <AvatarFallback>
+                  <Bot />
+                </AvatarFallback>
+              </Avatar>
+              <div className="rounded-lg bg-background border p-3 max-w-sm space-y-3">
+                 <div>
+                    <p className="font-semibold text-primary">Detected Issue</p>
+                    <p className="text-xl font-bold">{result.detectedIssue}</p>
                 </div>
                 <div>
-                    <h3 className="font-semibold text-lg">Confidence</h3>
+                    <p className="font-semibold text-primary">Confidence</p>
                     <div className="flex items-center gap-2">
                         <Progress value={result.confidence * 100} className="w-[60%]" />
                         <span className="font-mono text-sm">{(result.confidence * 100).toFixed(0)}%</span>
                     </div>
                 </div>
                 <div>
-                    <h3 className="font-semibold text-lg">Recommendation</h3>
-                    <p className="text-muted-foreground whitespace-pre-wrap">{result.recommendation}</p>
+                    <p className="font-semibold text-primary">Recommendation</p>
+                    <p className="text-sm whitespace-pre-wrap">{result.recommendation}</p>
                 </div>
-            </CardContent>
-          </Card>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>

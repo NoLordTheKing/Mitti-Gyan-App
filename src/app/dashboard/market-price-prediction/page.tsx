@@ -1,10 +1,11 @@
+
 "use client";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Sparkles, Bot, TrendingUp, ArrowUp, ArrowDown, Minus } from "lucide-react";
+import { Loader2, Sparkles, Bot, TrendingUp, ArrowUp, ArrowDown, Minus, User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { predictMarketPrice, type MarketPricePredictionOutput } from "@/ai/flows/market-price-prediction-flow";
 import { useToast } from "@/hooks/use-toast";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 const formSchema = z.object({
   crop: z.string().min(2, { message: "Crop name is required." }),
@@ -31,6 +33,7 @@ const formSchema = z.object({
 export default function MarketPricePredictionPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<MarketPricePredictionOutput | null>(null);
+  const [lastRequest, setLastRequest] = useState<z.infer<typeof formSchema> | null>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -46,6 +49,7 @@ export default function MarketPricePredictionPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     setResult(null);
+    setLastRequest(values);
     try {
       const prediction = await predictMarketPrice(values);
       setResult(prediction);
@@ -143,41 +147,56 @@ export default function MarketPricePredictionPage() {
         </CardContent>
       </Card>
       
-      <div className="space-y-6">
+      <div className="space-y-4">
         {loading && (
-          <Card>
-            <CardContent className="p-6 flex flex-col items-center justify-center h-full min-h-[300px]">
+          <div className="p-6 flex flex-col items-center justify-center h-full min-h-[300px]">
                 <Bot className="h-16 w-16 text-primary animate-bounce" />
                 <p className="mt-4 text-lg font-medium">Analyzing market trends...</p>
                 <p className="text-sm text-muted-foreground">Our AI is preparing your price forecast.</p>
-            </CardContent>
-          </Card>
+          </div>
         )}
-        {result && (
-          <Card>
-            <CardHeader>
-                <div className="flex items-center gap-2">
-                    <Sparkles className="h-6 w-6 text-accent" />
-                    <CardTitle>AI Price Forecast</CardTitle>
-                </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div>
-                    <h3 className="font-semibold text-lg">Predicted Price Range</h3>
-                    <p className="text-muted-foreground text-xl font-bold">{result.predictedPrice}</p>
-                </div>
-                <div>
-                    <h3 className="font-semibold text-lg">Predicted Trend</h3>
-                    <div className="text-lg font-bold">
-                      <TrendIndicator trend={result.trend} />
-                    </div>
-                </div>
-                <div>
-                    <h3 className="font-semibold text-lg">Analysis</h3>
-                    <p className="text-muted-foreground whitespace-pre-wrap">{result.analysis}</p>
-                </div>
-            </CardContent>
-          </Card>
+        {result && lastRequest && (
+          <div className="space-y-4 rounded-lg bg-muted/50 p-4">
+              {/* User message */}
+              <div className="flex items-start gap-3 justify-end">
+                  <div className="rounded-lg bg-primary text-primary-foreground p-3 max-w-sm">
+                      <p className="font-semibold">My Price Prediction Request</p>
+                      <p className="text-sm">Crop: {lastRequest.crop}</p>
+                      <p className="text-sm">Market: {lastRequest.market}</p>
+                      <p className="text-sm">Timeframe: {lastRequest.timeframe}</p>
+                  </div>
+                  <Avatar>
+                      <AvatarFallback>
+                          <User />
+                      </AvatarFallback>
+                  </Avatar>
+              </div>
+
+              {/* AI message */}
+              <div className="flex items-start gap-3">
+                  <Avatar>
+                      <AvatarFallback>
+                          <Bot />
+                      </AvatarFallback>
+                  </Avatar>
+                  <div className="rounded-lg bg-background border p-3 max-w-sm space-y-3">
+                      <div>
+                          <p className="font-semibold text-primary">AI Price Forecast</p>
+                          <p className="text-xl font-bold">{result.predictedPrice}</p>
+                      </div>
+                       <div>
+                          <p className="font-semibold text-primary">Trend</p>
+                          <div className="text-lg font-bold">
+                            <TrendIndicator trend={result.trend} />
+                          </div>
+                      </div>
+                      <div>
+                          <p className="font-semibold text-primary">Analysis</p>
+                          <p className="text-sm whitespace-pre-wrap">{result.analysis}</p>
+                      </div>
+                  </div>
+              </div>
+          </div>
         )}
       </div>
     </div>

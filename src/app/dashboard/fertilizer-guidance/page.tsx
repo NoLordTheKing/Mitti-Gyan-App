@@ -1,10 +1,11 @@
+
 "use client";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Sparkles, Bot, FlaskConical, ChevronDown } from "lucide-react";
+import { Loader2, Sparkles, Bot, FlaskConical, ChevronDown, User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -24,7 +25,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Progress } from "@/components/ui/progress";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+
 
 const formSchema = z.object({
   location: z.string().min(2, { message: "Location is required." }),
@@ -40,6 +42,7 @@ const formSchema = z.object({
 export default function FertilizerGuidancePage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<FertilizerGuidanceOutput | null>(null);
+  const [lastRequest, setLastRequest] = useState<z.infer<typeof formSchema> | null>(null);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
   const { toast } = useToast();
 
@@ -60,6 +63,7 @@ export default function FertilizerGuidancePage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     setResult(null);
+    setLastRequest(values);
     const soilData = `pH: ${values.soilPh}, Nitrogen: ${values.nitrogen}%, Phosphorus: ${values.phosphorus}%, Potassium: ${values.potassium}%, Soil Type: ${values.soilType}. ${values.advancedDetails || ''}`;
 
     try {
@@ -267,74 +271,55 @@ export default function FertilizerGuidancePage() {
         </CardContent>
       </Card>
       
-      <div className="space-y-6">
+      <div className="space-y-4">
         {loading && (
-          <Card>
-            <CardContent className="p-6 flex flex-col items-center justify-center h-full min-h-[300px]">
+          <div className="p-6 flex flex-col items-center justify-center h-full min-h-[300px]">
                 <Bot className="h-16 w-16 text-primary animate-bounce" />
                 <p className="mt-4 text-lg font-medium">Calculating nutrient needs...</p>
                 <p className="text-sm text-muted-foreground">Our AI is preparing your fertilizer plan.</p>
-            </CardContent>
-          </Card>
+          </div>
         )}
-        {result && (
-          <Card>
-            <CardHeader>
-                <div className="flex items-center gap-2">
-                    <Sparkles className="h-6 w-6 text-accent" />
-                    <CardTitle>AI Recommendation</CardTitle>
-                </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-lg">Fertilizer Recommendation</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-muted-foreground whitespace-pre-wrap">{result.fertilizerRecommendation}</p>
-                         <div className="space-y-4 mt-4">
-                          <div>
-                            <div className="flex justify-between mb-1">
-                              <span className="text-sm font-medium text-muted-foreground">Nitrogen (N)</span>
-                              <span className="text-sm font-medium">{form.getValues().nitrogen}%</span>
-                            </div>
-                            <Progress value={form.getValues().nitrogen} className="h-2" />
-                          </div>
-                          <div>
-                            <div className="flex justify-between mb-1">
-                              <span className="text-sm font-medium text-muted-foreground">Phosphorus (P)</span>
-                              <span className="text-sm font-medium">{form.getValues().phosphorus}%</span>
-                            </div>
-                            <Progress value={form.getValues().phosphorus} className="h-2" />
-                          </div>
-                           <div>
-                            <div className="flex justify-between mb-1">
-                              <span className="text-sm font-medium text-muted-foreground">Potassium (K)</span>
-                              <span className="text-sm font-medium">{form.getValues().potassium}%</span>
-                            </div>
-                            <Progress value={form.getValues().potassium} className="h-2" />
-                          </div>
-                        </div>
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-lg">Application Instructions</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-muted-foreground whitespace-pre-wrap">{result.applicationInstructions}</p>
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-lg">Expected Benefits</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-muted-foreground whitespace-pre-wrap">{result.expectedBenefits}</p>
-                    </CardContent>
-                </Card>
-            </CardContent>
-          </Card>
+        
+        {result && lastRequest && (
+           <div className="space-y-4 rounded-lg bg-muted/50 p-4">
+            {/* User message */}
+            <div className="flex items-start gap-3 justify-end">
+              <div className="rounded-lg bg-primary text-primary-foreground p-3 max-w-sm">
+                <p className="font-semibold">My Request</p>
+                <p className="text-sm">Crop: {lastRequest.cropType}</p>
+                <p className="text-sm">Location: {lastRequest.location}</p>
+                 <p className="text-sm">Soil: {lastRequest.soilType}, pH {lastRequest.soilPh}</p>
+              </div>
+              <Avatar>
+                <AvatarFallback>
+                  <User/>
+                </AvatarFallback>
+              </Avatar>
+            </div>
+
+            {/* AI message */}
+            <div className="flex items-start gap-3">
+               <Avatar>
+                <AvatarFallback>
+                  <Bot />
+                </AvatarFallback>
+              </Avatar>
+              <div className="rounded-lg bg-background border p-3 max-w-sm space-y-3">
+                  <div>
+                    <p className="font-semibold text-primary">Fertilizer Plan</p>
+                    <p className="whitespace-pre-wrap">{result.fertilizerRecommendation}</p>
+                  </div>
+                   <div>
+                    <p className="font-semibold text-primary">How to Apply</p>
+                    <p className="whitespace-pre-wrap text-sm">{result.applicationInstructions}</p>
+                  </div>
+                   <div>
+                    <p className="font-semibold text-primary">Expected Benefits</p>
+                    <p className="whitespace-pre-wrap text-sm">{result.expectedBenefits}</p>
+                  </div>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>

@@ -1,10 +1,11 @@
+
 "use client";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Sparkles, Bot, LineChart } from "lucide-react";
+import { Loader2, Sparkles, Bot, LineChart, User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +22,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { predictYield, type YieldPredictionOutput } from "@/ai/flows/yield-prediction-flow";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 const formSchema = z.object({
   cropType: z.string().min(2, { message: "Crop type is required." }),
@@ -32,6 +34,7 @@ const formSchema = z.object({
 export default function YieldPredictionPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<YieldPredictionOutput | null>(null);
+  const [lastRequest, setLastRequest] = useState<z.infer<typeof formSchema> | null>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -47,6 +50,7 @@ export default function YieldPredictionPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     setResult(null);
+    setLastRequest(values);
     try {
       const prediction = await predictYield(values);
       setResult(prediction);
@@ -137,42 +141,56 @@ export default function YieldPredictionPage() {
         </CardContent>
       </Card>
       
-      <div className="space-y-6">
+      <div className="space-y-4">
         {loading && (
-          <Card>
-            <CardContent className="p-6 flex flex-col items-center justify-center h-full min-h-[300px]">
-                <Bot className="h-16 w-16 text-primary animate-bounce" />
-                <p className="mt-4 text-lg font-medium">Forecasting yield...</p>
-                <p className="text-sm text-muted-foreground">Our AI is crunching the numbers for your harvest.</p>
-            </CardContent>
-          </Card>
+          <div className="p-6 flex flex-col items-center justify-center h-full min-h-[300px]">
+              <Bot className="h-16 w-16 text-primary animate-bounce" />
+              <p className="mt-4 text-lg font-medium">Forecasting yield...</p>
+              <p className="text-sm text-muted-foreground">Our AI is crunching the numbers for your harvest.</p>
+          </div>
         )}
-        {result && (
-          <Card>
-            <CardHeader>
-                <div className="flex items-center gap-2">
-                    <Sparkles className="h-6 w-6 text-accent" />
-                    <CardTitle>AI Yield Forecast</CardTitle>
+        {result && lastRequest && (
+           <div className="space-y-4 rounded-lg bg-muted/50 p-4">
+            {/* User message */}
+            <div className="flex items-start gap-3 justify-end">
+              <div className="rounded-lg bg-primary text-primary-foreground p-3 max-w-sm">
+                <p className="font-semibold">My Yield Prediction Request</p>
+                <p className="text-sm">Crop: {lastRequest.cropType}</p>
+                <p className="text-sm">Location: {lastRequest.location}</p>
+              </div>
+              <Avatar>
+                <AvatarFallback>
+                  <User/>
+                </AvatarFallback>
+              </Avatar>
+            </div>
+
+            {/* AI message */}
+            <div className="flex items-start gap-3">
+               <Avatar>
+                <AvatarFallback>
+                  <Bot />
+                </AvatarFallback>
+              </Avatar>
+              <div className="rounded-lg bg-background border p-3 max-w-sm space-y-3">
+                 <div>
+                    <p className="font-semibold text-primary">Predicted Yield</p>
+                    <p className="text-xl font-bold">{result.predictedYield}</p>
                 </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
                 <div>
-                    <h3 className="font-semibold text-lg">Predicted Yield</h3>
-                    <p className="text-muted-foreground text-xl font-bold">{result.predictedYield}</p>
-                </div>
-                <div>
-                    <h3 className="font-semibold text-lg">Confidence</h3>
+                    <p className="font-semibold text-primary">Confidence</p>
                      <div className="flex items-center gap-2">
                         <Progress value={result.confidence * 100} className="w-[60%]" />
                         <span className="font-mono text-sm">{(result.confidence * 100).toFixed(0)}%</span>
                     </div>
                 </div>
                 <div>
-                    <h3 className="font-semibold text-lg">Reasoning</h3>
-                    <p className="text-muted-foreground whitespace-pre-wrap">{result.reasoning}</p>
+                    <p className="font-semibold text-primary">Reasoning</p>
+                    <p className="text-sm whitespace-pre-wrap">{result.reasoning}</p>
                 </div>
-            </CardContent>
-          </Card>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>
