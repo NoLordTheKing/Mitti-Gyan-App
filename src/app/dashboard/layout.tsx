@@ -24,17 +24,6 @@ import { Logo } from "@/components/icons";
 import { ThemeToggleButton } from "@/components/theme-toggle-button";
 import { useLanguage } from "@/hooks/use-language";
 
-const navigationItems = [
-  { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/crop-advisory", labelKey: "cropAdvisory", icon: BrainCircuit },
-  { href: "/dashboard/fertilizer-guidance", labelKey: "fertilizerGuide", icon: FlaskConical },
-  { href: "/dashboard/pest-detection", labelKey: "pestDetection", icon: Bug },
-  { href: "/dashboard/yield-prediction", labelKey: "yieldPrediction", icon: LineChart },
-  { href: "/dashboard/market-price-prediction", labelKey: "marketPrices", icon: TrendingUp },
-  { href: "/dashboard/community-forum", labelKey: "communityForum", icon: Users },
-  { href: "/dashboard/government-schemes", labelKey: "govtSchemes", icon: Building },
-];
-
 export default function DashboardLayout({
   children,
 }: {
@@ -43,6 +32,17 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
   const { t } = useLanguage();
+
+  const navigationItems = [
+    { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
+    { href: "/dashboard/crop-advisory", labelKey: "cropAdvisory", icon: BrainCircuit },
+    { href: "/dashboard/fertilizer-guidance", labelKey: "fertilizerGuide", icon: FlaskConical },
+    { href: "/dashboard/pest-detection", labelKey: "pestDetection", icon: Bug },
+    { href: "/dashboard/yield-prediction", labelKey: "yieldPrediction", icon: LineChart },
+    { href: "/dashboard/market-price-prediction", labelKey: "marketPrices", icon: TrendingUp },
+    { href: "/dashboard/community-forum", labelKey: "communityForum", icon: Users },
+    { href: "/dashboard/government-schemes", labelKey: "govtSchemes", icon: Building },
+  ];
 
   const NavLink = ({
     href,
