@@ -11,6 +11,8 @@ import {
   FlaskConical,
   TrendingUp,
   LineChart,
+  Users,
+  Building,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -32,6 +34,8 @@ const navigationItems = [
   { href: "/dashboard/pest-detection", label: "Pest Detection", icon: Bug },
   { href: "/dashboard/yield-prediction", label: "Yield Prediction", icon: LineChart },
   { href: "/dashboard/market-price-prediction", label: "Market Prices", icon: TrendingUp },
+  { href: "/dashboard/community-forum", label: "Community Forum", icon: Users },
+  { href: "/dashboard/government-schemes", label: "Govt. Schemes", icon: Building },
 ];
 
 export default function DashboardLayout({
