@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2, Sparkles, Bot, TrendingUp, ArrowUp, ArrowDown, Minus, User } from "lucide-react";
-import { Line, LineChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts";
+import { Line, LineChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
 
 
 import { Button } from "@/components/ui/button";
@@ -46,10 +46,10 @@ const TrendIndicator = ({ trend }: { trend: 'up' | 'down' | 'stable' | undefined
 const generateMockChartData = (predictedPrice: string, trend: string) => {
     const price = parseFloat(predictedPrice.replace(/[^0-9.-]+/g,""));
     const data = [
-        { month: "Jan", price: price * 0.9 },
-        { month: "Feb", price: price * 0.95 },
-        { month: "Mar", price: price * 0.92 },
-        { month: "Apr", price: price * 1.0 },
+        { month: "Jan", price: price * 0.9, forecast: false },
+        { month: "Feb", price: price * 0.95, forecast: false },
+        { month: "Mar", price: price * 0.92, forecast: false },
+        { month: "Apr", price: price * 1.0, forecast: false },
     ];
     let forecastPrice;
     if (trend === 'up') {
@@ -59,18 +59,24 @@ const generateMockChartData = (predictedPrice: string, trend: string) => {
     } else {
         forecastPrice = price;
     }
-    data.push({ month: "May (Forecast)", price: forecastPrice });
+    // Add a null point to create a break in the line
+    data.push({ month: "Apr", price: data[data.length - 1].price, forecast: true });
+    data.push({ month: "May (Forecast)", price: forecastPrice, forecast: true });
     return data;
 }
 
 const PriceChart = ({ data }: { data: any[] }) => {
     return (
-        <div className="w-full h-48">
+        <div className="w-full h-48 mt-4">
              <ChartContainer config={{
                 price: {
                     label: "Price (₹)",
-                    color: "hsl(var(--chart-1))",
+                    color: "hsl(var(--primary))",
                 },
+                forecast: {
+                    label: "Forecast",
+                    color: "hsl(var(--destructive))",
+                }
                 }} className="h-full w-full">
                 <LineChart
                     data={data}
@@ -81,9 +87,10 @@ const PriceChart = ({ data }: { data: any[] }) => {
                         bottom: 0,
                     }}
                 >
+                    <CartesianGrid vertical={false} />
                     <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} fontSize={12}/>
                     <YAxis tickLine={false} axisLine={false} tickMargin={8} fontSize={12} domain={['dataMin - 100', 'dataMax + 100']} />
-                     <Tooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
+                     <Tooltip cursor={true} content={<ChartTooltipContent indicator="line" />} />
                     <Legend />
                     <Line
                         type="monotone"
@@ -91,7 +98,17 @@ const PriceChart = ({ data }: { data: any[] }) => {
                         stroke="hsl(var(--primary))"
                         strokeWidth={2}
                         dot={true}
-                        name="Price (₹/q)"
+                        name="Historical Price"
+                        connectNulls={false}
+                    />
+                     <Line
+                        type="monotone"
+                        dataKey={(d) => d.forecast ? d.price : null}
+                        stroke="hsl(var(--destructive))"
+                        strokeWidth={2}
+                        strokeDasharray="5 5"
+                        dot={true}
+                        name="Forecast"
                     />
                 </LineChart>
             </ChartContainer>
@@ -109,10 +126,10 @@ export default function MarketPricePredictionPage() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      crop: "",
-      market: "",
-      timeframe: "",
-      historicalPriceData: "",
+      crop: "Wheat",
+      market: "Ludhiana Mandi",
+      timeframe: "next 2 weeks",
+      historicalPriceData: "Last week average was ₹2,200/q. Two weeks ago it was ₹2,150/q. The government just announced a new MSP.",
     },
   });
 
@@ -244,7 +261,7 @@ export default function MarketPricePredictionPage() {
                           <Bot />
                       </AvatarFallback>
                   </Avatar>
-                  <div className="rounded-lg bg-background border p-3 max-w-sm space-y-3">
+                  <div className="rounded-lg bg-background border p-3 w-full max-w-md space-y-3">
                       <div>
                           <p className="font-semibold text-primary">AI Price Forecast</p>
                           <p className="text-xl font-bold">{result.predictedPrice}</p>
@@ -273,3 +290,5 @@ export default function MarketPricePredictionPage() {
     </div>
   );
 }
+
+    
